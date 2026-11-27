@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15112d">
+<meta name="description" content="A little bubble magic for Jojo! Pop the matching colors and collect points in 60 seconds.">
+<title>Jojo's Bubble Pop!</title>
+<style>
+:root{color-scheme:dark;--ink:#faf8ff;--muted:#b8b1d2;--pink:#ff83c4;--target:#ff72ad;--target-light:#ffc2df}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;background:#15112d;color:var(--ink)}body{overflow:hidden}button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:3px solid white;outline-offset:5px}button:disabled{cursor:default}button,select{touch-action:manipulation}button{user-select:none}button[hidden],[hidden]{display:none!important}
+.app{height:100dvh;min-height:440px;display:flex;flex-direction:column;padding:22px 32px 12px;background:radial-gradient(ellipse at 50% 0%,#32214e 0,transparent 55%),#15112d;position:relative;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:15px;flex:none;max-width:1500px;width:100%;margin:0 auto}
+.brand{display:flex;gap:11px;align-items:center}.brand-icon{width:38px;height:38px;border:2px solid #d8bcff;border-radius:50%;background:radial-gradient(circle at 28% 25%,#fff 0 4%,#c0a5f3 7%,#9670de75 40%,#643d9766 65%,#b495dc);box-shadow:0 0 22px #9970e533}.brand h1{font-size:21px;margin:0;letter-spacing:-.6px}.brand small{display:block;color:var(--muted);font-size:12px;letter-spacing:1.4px;margin-top:4px;text-transform:uppercase}
+.tools{display:flex;gap:8px}.quiet{background:#ffffff09;border:1px solid #ffffff24;border-radius:14px;min-height:44px;padding:10px 14px;font-size:14px}.quiet:hover{background:#ffffff18}.quiet:disabled{opacity:.4}
+.dashboard{display:grid;grid-template-columns:1fr minmax(220px,1.5fr) 1fr;align-items:center;max-width:820px;width:100%;margin:22px auto 16px;gap:20px}.stat{display:flex;flex-direction:column;align-items:center;gap:1px}.label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;font-weight:bold}.value{font-size:44px;line-height:1.1;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-2px}.stat-note{font-size:13px;color:#b9add0;min-height:18px}.target-card{border:1px solid #ffffff26;background:#ffffff08;border-radius:23px;padding:12px 20px;display:flex;align-items:center;justify-content:center;gap:16px;box-shadow:0 8px 32px #0001}.target-orb{width:49px;height:49px;flex:none;border-radius:50%;background:radial-gradient(circle at 30% 25%,white 0 3%,var(--target-light) 10%,var(--target) 60%,#fff9 100%);box-shadow:0 0 25px color-mix(in srgb,var(--target) 28%,transparent);display:grid;place-items:center;color:#251038;font-size:22px;font-weight:bold;border:1px solid #fff8}.target-label{font-size:12px;color:#d9c9e9;letter-spacing:1.6px;font-weight:bold}.target-name{font-size:25px;font-weight:900;color:var(--target-light);line-height:1.2}.progress{display:flex;gap:5px;margin-top:7px}.pip{width:21px;height:4px;border-radius:4px;background:#ffffff20}.pip.on{background:var(--target-light)}
+.arena{flex:1;min-height:0;position:relative;overflow:hidden;border:1px solid #ffffff17;border-radius:30px;background:radial-gradient(ellipse at 15% 20%,#6c3c8818,transparent 50%),radial-gradient(ellipse at 85% 80%,#2c6f9b14,transparent 50%),#17132c;box-shadow:inset 0 0 100px #0002;isolation:isolate}
+.stars{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,#c6b5ed42 1px,transparent 1.8px);background-size:71px 63px;opacity:.65}
+.bubble{position:absolute;left:0;top:0;border-radius:50%;border:1.5px solid var(--rim);background:radial-gradient(ellipse at 28% 20%,#ffffffde 0%,#ffffff8c 5%,var(--light) 13%,var(--color) 53%,var(--dark) 85%,var(--light) 100%);box-shadow:inset -6px -10px 18px #0002,inset 2px 2px 10px #ffffff55,0 7px 24px var(--glow);display:grid;place-items:center;color:#27123b9c;font-size:23px;font-weight:bold;will-change:transform;touch-action:none;transition:opacity .12s;user-select:none;padding:0}
+.bubble:after{content:"";position:absolute;width:27%;height:11%;border-radius:50%;background:#ffffff9c;top:17%;left:19%;transform:rotate(-35deg);filter:blur(.5px)}.bubble:focus-visible{z-index:5}.bubble.wrong{filter:brightness(.7)}.bubble span{pointer-events:none;margin-top:7px;font-size:inherit}.bubble:disabled{opacity:1}
+#effects{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}.float-score{position:absolute;pointer-events:none;z-index:9;font-size:25px;font-weight:900;color:white;text-shadow:0 2px 10px #0009;animation:rise .85s ease-out forwards;white-space:nowrap}@keyframes rise{from{transform:translate(-50%,-30%);opacity:1}to{transform:translate(-50%,-160%);opacity:0}}
+.overlay{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:22px;background:#14102770;backdrop-filter:blur(5px)}.panel{max-width:490px;width:100%;padding:30px 36px 28px;text-align:center;border:1px solid #d5b9ff3b;border-radius:30px;background:linear-gradient(145deg,#302342ee,#201932f5);box-shadow:0 24px 100px #0005}.eyebrow{font-size:12px;font-weight:bold;letter-spacing:2.5px;color:#d4b8f4;text-transform:uppercase}.panel h2{font-size:clamp(30px,4.4vw,53px);line-height:1.06;letter-spacing:-2px;margin:12px 0 15px}.panel h2 em{color:#ffacd5;font-style:normal}.panel p{font-size:16px;line-height:1.5;color:#d3c8e3;margin:8px auto 20px;max-width:360px}.rainbow{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 20px}.mini{width:33px;height:33px;border:1px solid #fffc;border-radius:50%;background:radial-gradient(circle at 30% 20%,#fff9,var(--c) 52%,var(--c));box-shadow:0 0 18px color-mix(in srgb,var(--c) 25%,transparent);color:#211132aa;display:grid;place-items:center;font-size:16px}.mini:nth-child(2),.mini:nth-child(4){transform:translateY(-7px)}.primary{border:1px solid #ffe1ef90;border-radius:18px;background:linear-gradient(135deg,#ffafd8,#ff80b6);box-shadow:0 5px 0 #aa3f79,0 12px 30px #ff77b32c;color:#401831;font-size:20px;font-weight:900;min-height:57px;padding:13px 35px;width:100%}.primary:hover{filter:brightness(1.08)}.primary:active{transform:translateY(3px);box-shadow:0 2px 0 #aa3f79}.rules{display:flex;justify-content:center;gap:14px;margin:20px 0 0;color:#bdaed1;font-size:12px}.rules span+span{border-left:1px solid #ffffff25;padding-left:14px}
+.speed-choice{margin:17px auto 0;display:flex;align-items:center;justify-content:center;gap:9px;font-size:13px;color:#c8b9da}.speed-choice select{font:inherit;color:white;background:#3a2c4d;border:1px solid #ffffff30;border-radius:9px;padding:6px 24px 6px 9px}
+footer{display:flex;justify-content:space-between;align-items:center;padding:10px 5px 0;gap:12px;font-size:12px;color:#a99cbe;flex:none}.hint{color:#d2c4e5}.clock-track{height:4px;position:absolute;bottom:0;left:0;width:100%;background:#ffffff09}.clock-fill{height:100%;width:100%;background:linear-gradient(90deg,#ae8aef,#ff9bce);transform-origin:left}.urgent .value{color:#ff9cb9}.final-score{font-size:72px;font-weight:900;letter-spacing:-4px;color:#ffc6e2;line-height:1}.result-label{font-size:14px;color:#c6b4d9;margin:3px 0 18px}.result-detail{display:flex;justify-content:center;gap:28px;font-size:14px;margin:20px 0;color:#e8dcf3}.result-detail strong{display:block;font-size:24px;color:white}.pause-title{font-size:40px!important}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media(max-width:600px){.app{padding:15px 12px 10px;min-height:440px}.brand h1{font-size:17px}.brand small{font-size:10px;letter-spacing:.9px}.brand-icon{width:30px;height:30px}.tools{gap:5px}.quiet{padding:9px;min-width:42px;font-size:12px}.dashboard{gap:8px;margin:18px auto 13px;grid-template-columns:1fr 1.7fr 1fr}.value{font-size:35px}.label{font-size:10px;letter-spacing:1.4px}.stat-note{font-size:11px}.target-card{gap:8px;padding:10px 8px;border-radius:17px}.target-orb{width:36px;height:36px;font-size:18px}.target-label{font-size:9px;letter-spacing:1px}.target-name{font-size:20px}.pip{width:15px}.arena{border-radius:23px}.panel{padding:25px 21px;max-width:370px;border-radius:25px}.panel h2{font-size:38px}.panel p{font-size:15px}.rules{font-size:11px;gap:9px}.rules span+span{padding-left:9px}footer{font-size:10px}.footer-extra{display:none}}
+@media(max-height:620px){.app{padding-top:10px}.dashboard{margin:9px auto}.panel{padding:18px 25px}.panel h2{font-size:32px;margin:7px 0}.panel p{font-size:14px;margin:6px 0 12px}.rainbow{margin-bottom:12px}.rules{margin-top:13px}.eyebrow{font-size:10px}.speed-choice{margin-top:10px}.final-score{font-size:50px}.result-detail{margin:12px 0}.arena{min-height:250px}.brand small{display:none}}
+@media(prefers-reduced-motion:reduce){.float-score{animation-duration:.2s}.bubble{will-change:auto}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div class="brand"><div class="brand-icon" aria-hidden="true"></div><div><h1>Jojo's Bubble Pop!</h1><small>A little bubble magic</small></div></div><div class="tools"><button class="quiet" id="sound" aria-pressed="true" aria-label="Turn sound off">♫ Sound on</button><button class="quiet" id="pause" disabled>Ⅱ Pause</button></div></header>
+<section class="dashboard" aria-label="Game scoreboard">
+<div class="stat"><span class="label">Your points</span><span class="value" id="score">0</span><span class="stat-note" id="streak">Let's make magic</span></div>
+<div class="target-card" aria-live="polite" aria-atomic="true"><div class="target-orb" id="target-symbol" aria-hidden="true">♥</div><div><div class="target-label">POP THIS COLOR</div><div class="target-name" id="target-name">Pink</div><div class="progress" aria-hidden="true"><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i></div><span id="target-progress" class="sr-only">0 of 5</span></div></div>
+<div class="stat" id="clock"><span class="label">Seconds left</span><span class="value" id="time">60</span><span class="stat-note">Best: <span id="best">0</span></span></div>
+</section>
+<section class="arena" id="arena" aria-label="Bouncing bubble play area">
+<div class="stars" aria-hidden="true"></div><div id="bubbles"></div><canvas id="effects" aria-hidden="true"></canvas>
+<div class="overlay" id="welcome"><div class="panel"><div class="rainbow" aria-hidden="true"><div class="mini" style="--c:#ff70ad">♥</div><div class="mini" style="--c:#63c4ff">◆</div><div class="mini" style="--c:#b496ff">★</div><div class="mini" style="--c:#67e8bc">✿</div><div class="mini" style="--c:#ffd36b">☀</div></div><div class="eyebrow">Made just for Jojo</div><h2>Ready, set,<br><em>pop!</em></h2><p>Find the color at the top.<br>Tap matching bubbles and make a little magic!</p><button class="primary" id="start">Let's play!</button><div class="speed-choice"><label for="speed">Bubble speed</label><select id="speed"><option value="easy">Gentle</option><option value="normal">Bouncy</option></select></div><div class="rules"><span>60 seconds</span><span>10 points a pop</span><span>Streak bonuses!</span></div></div></div>
+<div class="overlay" id="paused" hidden><div class="panel"><div class="eyebrow">Take a little breather</div><h2 class="pause-title">Bubble break</h2><p>Your bubbles and your time are waiting for you.</p><button class="primary" id="resume">Keep popping!</button></div></div>
+<div class="overlay" id="finished" hidden><div class="panel"><div class="eyebrow" id="award">A round of a-pops!</div><h2 id="finish-title">Pop-tastic, Jojo!</h2><div class="final-score" id="final-score">0</div><div class="result-label">sparkly points</div><div class="result-detail"><div><strong id="pop-count">0</strong>bubbles popped</div><div><strong id="best-streak">0</strong>best streak</div></div><p id="finish-message">There are always more bubbles to pop!</p><button class="primary" id="again">Play again!</button></div></div>
+<div class="clock-track" aria-hidden="true"><div class="clock-fill" id="time-fill"></div></div>
+</section>
+<footer><span class="hint" id="hint">Match the color. Follow the magic.</span><span class="footer-extra">Tap or click · Every color has a shape</span><span>Made for Jojo ♡</span></footer><div id="announce" class="sr-only" aria-live="polite"></div>
+</main>
+<script>
+'use strict';
+const colors=[
+{name:'Pink',symbol:'♥',color:'#fa6ca9',light:'#ffd1e7',dark:'#b93a80',rim:'#ffc7e7',glow:'#f55d9c28'},
+{name:'Blue',symbol:'◆',color:'#60beff',light:'#cef0ff',dark:'#347bcc',rim:'#c3ecff',glow:'#58baff28'},
+{name:'Purple',symbol:'★',color:'#b08afa',light:'#ead9ff',dark:'#7752bc',rim:'#e3cbff',glow:'#ae84ee28'},
+{name:'Green',symbol:'✿',color:'#5ce0b0',light:'#caffed',dark:'#269b83',rim:'#baffde',glow:'#4cdfac28'},
+{name:'Yellow',symbol:'☀',color:'#ffd16b',light:'#fff2c8',dark:'#c49237',rim:'#fff2c4',glow:'#ffd06028'}
+];
+const $=id=>document.getElementById(id);
+const arena=$('arena'), layer=$('bubbles'), canvas=$('effects'), ctx=canvas.getContext('2d');
+let width=1,height=1,balls=[],particles=[],state='ready',score=0,streak=0,maxStreak=0,pops=0,target=0,group=0,remaining=60000,deadline=0,last=0,sound=true,audio=null,best=0,pace='easy';
+try{best=Number(localStorage.getItem('jojo-bubble-best-v1'))||0;}catch(e){}
+$('best').textContent=best;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduced){$('speed').value='easy';}
+function resize(){
+ const oldW=width,oldH=height; width=arena.clientWidth;height=arena.clientHeight;
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+ canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ balls.forEach(b=>{b.x=Math.max(b.r,Math.min(width-b.r,b.x/oldW*width));b.y=Math.max(b.r,Math.min(height-b.r,b.y/oldH*height));});
+}
+new ResizeObserver(resize).observe(arena);resize();
+function setColor(b,index){
+ b.c=index;const c=colors[index];for(const key of ['color','light','dark','rim','glow'])b.el.style.setProperty('--'+key,c[key]);
+ b.el.firstChild.textContent=c.symbol;b.el.setAttribute('aria-label','Pop '+c.name.toLowerCase()+' bubble');
+}
+function makeBalls(){
+ layer.replaceChildren();balls=[];const count=width<600?15:25;
+ const radius=width<600?27:36;
+ for(let i=0;i<count;i++){
+  const el=document.createElement('button');el.type='button';el.className='bubble';el.append(document.createElement('span'));
+  const r=radius+Math.random()*6;const angle=Math.random()*Math.PI*2;const speed=pace==='easy'?32:62;
+  const b={el,r,x:r+Math.random()*Math.max(1,width-2*r),y:r+Math.random()*Math.max(1,height-2*r),vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,c:i%5,available:true,respawn:0};
+  el.style.width=el.style.height=2*r+'px';setColor(b,i%5);el.disabled=state!=='playing';
+  el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button===0){e.preventDefault();pop(b);}});
+  el.addEventListener('click',e=>{if(e.detail===0)pop(b);});
+  layer.append(el);balls.push(b);
+ }
+}
+function enableBalls(enabled){balls.forEach(b=>b.el.disabled=!enabled||!b.available);}
+function updateTarget(){
+ const c=colors[target];document.documentElement.style.setProperty('--target',c.color);document.documentElement.style.setProperty('--target-light',c.light);
+ $('target-name').textContent=c.name;$('target-symbol').textContent=c.symbol;
+ document.querySelectorAll('.pip').forEach((p,i)=>p.classList.toggle('on',i<group));
+ $('target-progress').textContent=group+' of 5';
+}
+function ensureTargets(){
+ let available=balls.filter(b=>b.c===target&&b.available).length;
+ for(const b of balls){if(available>=3)break;if(b.available&&b.c!==target){setColor(b,target);available++;}}
+}
+function initAudio(){
+ if(!sound)return;
+ try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{});}catch(e){}
+}
+function tone(freq,duration=.13,delay=0){
+ if(!sound||!audio)return;
+ try{const osc=audio.createOscillator(),gain=audio.createGain();const t=audio.currentTime+delay;osc.type='sine';osc.frequency.setValueAtTime(freq,t);osc.frequency.exponentialRampToValueAtTime(freq*.65,t+duration);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.1,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+duration+.02);}catch(e){}
+}
+function burst(x,y,color,n=14){
+ if(reduced)return;
+ for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=50+Math.random()*140;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,color,r:2+Math.random()*4});}
+}
+function floatText(x,y,text,color){
+ const el=document.createElement('div');el.className='float-score';el.textContent=text;el.style.left=x+'px';el.style.top=y+'px';el.style.color=color||'white';arena.append(el);setTimeout(()=>el.remove(),900);
+}
+function setHint(text){$('hint').textContent=text;}
+function pop(b){
+ if(state!=='playing'||!b.available)return;
+ if(performance.now()>=deadline){finish();return;}
+ if(b.c!==target){
+  streak=0;$('streak').textContent='You can do it!';setHint('Find '+colors[target].name.toLowerCase()+' '+colors[target].symbol+' bubbles!');
+  b.el.classList.add('wrong');setTimeout(()=>b.el.classList.remove('wrong'),160);tone(160,.08);return;
+ }
+ streak++;maxStreak=Math.max(maxStreak,streak);pops++;group++;
+ const bonus=streak%5===0?25:0;score+=10+bonus;$('score').textContent=score;$('streak').textContent=streak>=2?streak+' in a row!':'Nice pop!';
+ b.available=false;b.respawn=performance.now()+240;b.el.style.opacity='0';b.el.style.pointerEvents='none';b.el.disabled=true;
+ burst(b.x,b.y,colors[b.c].light);floatText(b.x,b.y,bonus?'+35 ★':'+10',colors[b.c].light);tone(520+(streak%5)*95);
+ setHint(bonus?'Amazing! +25 streak bonus!':'Lovely pop, Jojo!');
+ if(group===5){target=(target+1)%colors.length;group=0;setHint('New color! Pop '+colors[target].name.toLowerCase()+' '+colors[target].symbol);tone(960,.18,.1);}
+ updateTarget();ensureTargets();
+}
+function updateClock(){
+ const seconds=Math.ceil(remaining/1000);$('time').textContent=seconds;$('time-fill').style.transform='scaleX('+remaining/60000+')';$('clock').classList.toggle('urgent',seconds<=10);
+}
+function start(){
+ initAudio();state='playing';score=0;streak=0;maxStreak=0;pops=0;target=0;group=0;remaining=60000;particles=[];pace=$('speed').value;
+ $('score').textContent='0';$('streak').textContent="Let's make magic";$('welcome').hidden=true;$('finished').hidden=true;$('paused').hidden=true;$('pause').disabled=false;
+ makeBalls();updateTarget();setHint('Pop pink ♥ bubbles!');updateClock();deadline=performance.now()+60000;$('pause').focus();tone(660,.18);
+}
+function pause(){
+ if(state!=='playing')return;
+ remaining=Math.max(0,deadline-performance.now());if(remaining<=0){finish();return;}state='paused';$('paused').hidden=false;$('pause').disabled=true;enableBalls(false);updateClock();$('resume').focus();
+}
+function resume(){
+ if(state!=='paused')return;initAudio();state='playing';deadline=performance.now()+remaining;$('paused').hidden=true;$('pause').disabled=false;enableBalls(true);$('pause').focus();
+}
+function finish(){
+ if(state!=='playing')return;state='finished';remaining=0;updateClock();enableBalls(false);$('pause').disabled=true;
+ const record=score>best;if(record){best=score;try{localStorage.setItem('jojo-bubble-best-v1',String(best));}catch(e){}}
+ $('best').textContent=best;$('final-score').textContent=score;$('pop-count').textContent=pops;$('best-streak').textContent=maxStreak;
+ $('award').textContent=record?'A brand-new best!':'A round of a-pops!';$('finish-title').textContent=pops?"Pop-tastic, Jojo!":"Let's try again!";
+ $('finish-message').textContent=record?'You made a new bubble record. Amazing!':pops?'You filled the sky with a little magic.':'Tap bubbles that match the color at the top.';
+ $('finished').hidden=false;$('again').focus();setHint('60 seconds of bubble magic. Ready for another round?');
+ $('announce').textContent='Time is up! You scored '+score+' points.';[523,659,784,1047].forEach((n,i)=>tone(n,.22,i*.12));
+ for(let i=0;i<5;i++)burst(width*(i+1)/6,height*.35,colors[i].light,22);
+}
+function frame(now){
+ const dt=Math.min((now-last)/1000||.016,.035);last=now;
+ if(state==='playing'){remaining=Math.max(0,deadline-now);updateClock();if(remaining<=0)finish();}
+ const moving=state==='playing'||state==='ready'||state==='finished';
+ if(moving){
+  for(const b of balls){
+   if(!b.available&&now>=b.respawn){b.available=true;b.x=b.r+Math.random()*Math.max(1,width-2*b.r);b.y=b.r+Math.random()*Math.max(1,height-2*b.r);setColor(b,Math.floor(Math.random()*5));b.el.style.opacity='1';b.el.style.pointerEvents='auto';b.el.disabled=state!=='playing';}
+   const motion=reduced?.35:1;b.x+=b.vx*dt*motion;b.y+=b.vy*dt*motion;
+   if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx);}if(b.x>width-b.r){b.x=Math.max(b.r,width-b.r);b.vx=-Math.abs(b.vx);}
+   if(b.y<b.r){b.y=b.r;b.vy=Math.abs(b.vy);}if(b.y>height-b.r){b.y=Math.max(b.r,height-b.r);b.vy=-Math.abs(b.vy);}
+  }
+  for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){
+   const a=balls[i],b=balls[j];if(!a.available||!b.available)continue;
+   const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=a.r+b.r;
+   if(d>0&&d<min){const nx=dx/d,ny=dy/d,overlap=(min-d)/2;a.x-=nx*overlap;a.y-=ny*overlap;b.x+=nx*overlap;b.y+=ny*overlap;
+    const v=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(v>0){a.vx-=v*nx;a.vy-=v*ny;b.vx+=v*nx;b.vy+=v*ny;}}
+  }
+  if(state==='playing')ensureTargets();
+ }
+ for(const b of balls){b.x=Math.max(b.r,Math.min(width-b.r,b.x));b.y=Math.max(b.r,Math.min(height-b.r,b.y));b.el.style.transform='translate('+(b.x-b.r)+'px,'+(b.y-b.r)+'px)';}
+ ctx.clearRect(0,0,width,height);
+ if(state!=='paused'){for(const p of particles){p.life-=dt*1.45;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt;}particles=particles.filter(p=>p.life>0);}
+ for(const p of particles){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+ requestAnimationFrame(frame);
+}
+$('start').addEventListener('click',start);$('again').addEventListener('click',start);$('pause').addEventListener('click',pause);$('resume').addEventListener('click',resume);
+$('sound').addEventListener('click',()=>{sound=!sound;$('sound').textContent=sound?'♫ Sound on':'♪ Sound off';$('sound').setAttribute('aria-pressed',String(sound));$('sound').setAttribute('aria-label',sound?'Turn sound off':'Turn sound on');if(sound){initAudio();tone(700);}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(state==='playing')pause();else if(state==='paused')resume();}});
+makeBalls();updateTarget();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
